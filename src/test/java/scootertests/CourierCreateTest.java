@@ -10,6 +10,7 @@ public class CourierCreateTest {
     private String password = "testPassword";
     private String firstName = "Кирилл";
     private int courierId;
+    private boolean courierCreated;
 
     @Test
     public void createCourier() {
@@ -35,6 +36,8 @@ public class CourierCreateTest {
                 .extract()
                 .body()
                 .path("id");
+
+        courierCreated = true;
     }
 
     @Test
@@ -64,6 +67,8 @@ public class CourierCreateTest {
                 .body()
                 .path("id");
 
+        courierCreated = true;
+
         // Пытаемся создать второго курьера с тем же логином
         given()
                 .header("Content-type", "application/json")
@@ -74,12 +79,42 @@ public class CourierCreateTest {
                 .statusCode(409);
     }
 
+    @Test
+    public void createCourierWithoutLogin() {
+        // Пытаемся создать курьера без обязательного поля login
+        String json = "{\"password\": \"" + password + "\", \"firstName\": \"" + firstName + "\"}";
+
+        given()
+                .header("Content-type", "application/json")
+                .body(json)
+                .when()
+                .post("https://qa-scooter.education-services.ru/api/v1/courier")
+                .then()
+                .statusCode(400);
+    }
+
+    @Test
+    public void createCourierWithoutPassword() {
+        // Пытаемся создать курьера без обязательного поля password
+        String json = "{\"login\": \"" + login + "\", \"firstName\": \"" + firstName + "\"}";
+
+        given()
+                .header("Content-type", "application/json")
+                .body(json)
+                .when()
+                .post("https://qa-scooter.education-services.ru/api/v1/courier")
+                .then()
+                .statusCode(400);
+    }
+
     @AfterEach
     public void deleteCourier() {
-        given()
-                .when()
-                .delete("https://qa-scooter.education-services.ru/api/v1/courier/" + courierId)
-                .then()
-                .statusCode(200);
+        if (courierCreated) {
+            given()
+                    .when()
+                    .delete("https://qa-scooter.education-services.ru/api/v1/courier/" + courierId)
+                    .then()
+                    .statusCode(200);
+        }
     }
 }
