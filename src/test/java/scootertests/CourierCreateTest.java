@@ -36,6 +36,44 @@ public class CourierCreateTest {
                 .body()
                 .path("id");
     }
+
+    @Test
+    public void createCourierWithDuplicateLogin() {
+        // Создаём первого курьера
+        String json = "{\"login\": \"" + login + "\", \"password\": \"" + password + "\", \"firstName\": \"" + firstName + "\"}";
+
+        given()
+                .header("Content-type", "application/json")
+                .body(json)
+                .when()
+                .post("https://qa-scooter.education-services.ru/api/v1/courier")
+                .then()
+                .statusCode(201);
+
+        // Авторизуем первого курьера и получаем его id
+        String loginJson = "{\"login\": \"" + login + "\", \"password\": \"" + password + "\"}";
+
+        courierId = given()
+                .header("Content-type", "application/json")
+                .body(loginJson)
+                .when()
+                .post("https://qa-scooter.education-services.ru/api/v1/courier/login")
+                .then()
+                .statusCode(200)
+                .extract()
+                .body()
+                .path("id");
+
+        // Пытаемся создать второго курьера с тем же логином
+        given()
+                .header("Content-type", "application/json")
+                .body(json)
+                .when()
+                .post("https://qa-scooter.education-services.ru/api/v1/courier")
+                .then()
+                .statusCode(409);
+    }
+
     @AfterEach
     public void deleteCourier() {
         given()
