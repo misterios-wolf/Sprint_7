@@ -68,6 +68,17 @@ public class CourierLoginTest {
                 .statusCode(404);
     }
 
+    @Test
+    public void courierCannotLoginWithoutLogin() {
+        RestAssured.given()
+                .header("Content-type", "application/json")
+                .body("{\"password\":\"" + password + "\"}")
+                .when()
+                .post("/api/v1/courier/login")
+                .then()
+                .statusCode(400);
+    }
+
     @AfterEach
     public void deleteCourier() {
         if (courierCreated) {
