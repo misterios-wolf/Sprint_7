@@ -1,0 +1,13 @@
+{
+  "firstName": "Тест",
+  "lastName": "Тестов",
+  "address": "Тестовая ул.",
+  "metroStation": 4,
+  "phone": "+78888888888",
+  "rentTime": 5,
+  "deliveryDate": "2026-12-10",
+  "comment": "Проверка заказа для автотеста",
+  "color": [
+    "BLACK"
+  ]
+}
