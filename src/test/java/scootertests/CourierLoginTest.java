@@ -1,9 +1,9 @@
 package scootertests;
 
-import org.junit.jupiter.api.Test;
 import io.restassured.RestAssured;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class CourierLoginTest {
 
@@ -26,6 +26,7 @@ public class CourierLoginTest {
                 .post("/api/v1/courier")
                 .then()
                 .statusCode(201);
+        courierCreated = true;
 
         courierId = RestAssured.given()
                 .header("Content-type", "application/json")
@@ -36,8 +37,6 @@ public class CourierLoginTest {
                 .statusCode(200)
                 .extract()
                 .path("id");
-
-        courierCreated = true;
     }
 
     @Test
@@ -77,6 +76,17 @@ public class CourierLoginTest {
                 .post("/api/v1/courier/login")
                 .then()
                 .statusCode(400);
+    }
+
+    @Test
+    public void courierCannotLoginWithNonexistentLogin() {
+        RestAssured.given()
+                .header("Content-type", "application/json")
+                .body("{\"login\":\"UnknownLoginTest\",\"password\":\"" + password + "\"}")
+                .when()
+                .post("/api/v1/courier/login")
+                .then()
+                .statusCode(404);
     }
 
     @AfterEach

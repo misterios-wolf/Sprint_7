@@ -1,8 +1,10 @@
 package scootertests;
 
-import org.junit.jupiter.api.Test;
-import static io.restassured.RestAssured.given;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 
 public class CourierCreateTest {
 
@@ -22,7 +24,8 @@ public class CourierCreateTest {
                 .when()
                 .post("https://qa-scooter.education-services.ru/api/v1/courier")
                 .then()
-                .statusCode(201);
+                .statusCode(201)
+                .body("ok", equalTo(true));
 
         // Авторизация курьера
         String loginJson = "{\"login\": \"" + login + "\", \"password\": \"" + password + "\"}";
