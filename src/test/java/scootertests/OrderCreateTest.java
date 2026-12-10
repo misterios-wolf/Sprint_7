@@ -4,6 +4,7 @@ import io.qameta.allure.Description;
 import io.qameta.allure.Step;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,6 +17,9 @@ import java.util.stream.Stream;
 import static org.hamcrest.Matchers.notNullValue;
 
 public class OrderCreateTest {
+
+    private int track;
+    private boolean orderCreated;
 
     @BeforeEach
     public void setUp() {
@@ -51,5 +55,24 @@ public class OrderCreateTest {
                 .statusCode(201)
                 .and()
                 .body("track", notNullValue());
+
+        track = response.path("track");
+        orderCreated = true;
+    }
+
+    @AfterEach
+    @Step("Отменить созданный заказ")
+    public void cancelOrder() {
+        if (orderCreated) {
+            Response response = RestAssured.given()
+                    .header("Content-type", "application/json")
+                    .body("{\"track\":" + track + "}")
+                    .when()
+                    .put("/api/v1/orders/cancel");
+
+            System.out.println("Номер заказа: " + track);
+            System.out.println("Статус отмены: " + response.getStatusCode());
+            System.out.println("Ответ сервера: " + response.getBody().asString());
+        }
     }
 }
