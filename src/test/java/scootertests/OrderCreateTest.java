@@ -1,8 +1,11 @@
 package scootertests;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Step;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -28,9 +31,16 @@ public class OrderCreateTest {
         );
     }
 
+    @DisplayName("Создание заказа")
+    @Description("Проверка создания заказа с разными вариантами цветов")
     @ParameterizedTest
     @MethodSource("orderData")
     public void createOrder(File json) {
+        sendOrderRequest(json);
+    }
+
+    @Step("Создать заказ и проверить ответ сервера")
+    public void sendOrderRequest(File json) {
         Response response = RestAssured.given()
                 .header("Content-type", "application/json")
                 .body(json)
